@@ -6,111 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-screener")
   (:iri-base "https://itonami.cloud/ns/sanctions-aml-screening#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :sanctions-aml-screening/CustomerProfile
     (:extends [:kotoba/Resource])
-    (:implements [:sanctions-aml-screening/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :sanctions-aml-screening/entityId)
-    (:required [:sanctions-aml-screening/entityId :sanctions-aml-screening/displayName :sanctions-aml-screening/jurisdictionCode :sanctions-aml-screening/riskTier :sanctions-aml-screening/lastScreenedAt :sanctions-aml-screening/isPep])
-    (:invariant "A ScreeningDecision must reference exactly one active SanctionsList and must be produced by a ScreeningRule with isActive=true.")
-    (:meaning "governs the outcome of evaluating a customer or transaction against sanctions lists"))
+    (:required [:sanctions-aml-screening/entityId :sanctions-aml-screening/fullName :sanctions-aml-screening/countryCode :sanctions-aml-screening/riskTier :sanctions-aml-screening/lastScreenedAt :sanctions-aml-screening/isPep :sanctions-aml-screening/ruleId :sanctions-aml-screening/transactionId])
+    (:invariant "A customer profile must pass VALIDATE_ONLY admission before any VALIDATE_AND_EXECUTE screening action is permitted.")
+    (:meaning "governance"))
 
   (class :sanctions-aml-screening/ScreeningCase
     (:extends [:kotoba/Resource])
-    (:implements [:sanctions-aml-screening/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :sanctions-aml-screening/caseId)
-    (:required [:sanctions-aml-screening/caseId :sanctions-aml-screening/status :sanctions-aml-screening/severity :sanctions-aml-screening/openedAt :sanctions-aml-screening/closedAt :sanctions-aml-screening/assignedOfficer :sanctions-aml-screening/entityId :sanctions-aml-screening/entryId])
-    (:invariant "A ScreeningCase may transition open→in-review→escalated→closed but must never revisit a prior state; closedAt must be non-null only when sta")
-    (:meaning "enforces valid state transitions for a ScreeningCase from open through resolution"))
+    (:required [:sanctions-aml-screening/caseId :sanctions-aml-screening/status :sanctions-aml-screening/openedAt :sanctions-aml-screening/closedAt :sanctions-aml-screening/severity :sanctions-aml-screening/isEscalated :sanctions-aml-screening/entityId])
+    (:invariant "Egress-permitted flag must be false for any entity flagged under a Japanese MOF asset-freeze designation.")
+    (:meaning "security"))
 
   (class :sanctions-aml-screening/SanctionsList
     (:extends [:kotoba/Resource])
-    (:implements [:sanctions-aml-screening/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :sanctions-aml-screening/listId)
-    (:required [:sanctions-aml-screening/listId :sanctions-aml-screening/listName :sanctions-aml-screening/issuingAuthority :sanctions-aml-screening/jurisdictionCode :sanctions-aml-screening/lastSyncedAt :sanctions-aml-screening/isActive :sanctions-aml-screening/ruleId :sanctions-aml-screening/transactionId])
-    (:invariant "The version property of a ScreeningRule must be monotonically increasing; no two active rules may share the same ruleId with the same versio")
-    (:meaning "ensures that every modification to a ScreeningRule produces a new versioned record"))
+    (:required [:sanctions-aml-screening/listId :sanctions-aml-screening/sourceAuthority :sanctions-aml-screening/lastSyncedAt :sanctions-aml-screening/entryCount :sanctions-aml-screening/isActive :sanctions-aml-screening/caseId])
+    (:invariant "A ScreeningCase cannot transition to closed status unless all linked audit trail entries are immutable and complete.")
+    (:meaning "workflow"))
 
   (class :sanctions-aml-screening/ScreeningRule
     (:extends [:kotoba/Resource])
-    (:implements [:sanctions-aml-screening/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :sanctions-aml-screening/ruleId)
-    (:required [:sanctions-aml-screening/ruleId :sanctions-aml-screening/ruleType :sanctions-aml-screening/thresholdUsd :sanctions-aml-screening/isActive :sanctions-aml-screening/version])
-    (:invariant "Once isImmutable is set to true on an AuditTrailEntry, no subsequent write may modify any property of that entry.")
-    (:meaning "guarantees that AuditTrailEntry records cannot be altered after creation"))
+    (:required [:sanctions-aml-screening/ruleId :sanctions-aml-screening/ruleType :sanctions-aml-screening/thresholdValue :sanctions-aml-screening/isActive])
+    (:invariant "ScreeningRule thresholdValue must be a positive double; negative or zero thresholds are rejected at write time.")
+    (:meaning "validation"))
 
   (class :sanctions-aml-screening/TransactionRecord
     (:extends [:kotoba/Resource])
-    (:implements [:sanctions-aml-screening/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :sanctions-aml-screening/transactionId)
-    (:required [:sanctions-aml-screening/transactionId :sanctions-aml-screening/amountUsd :sanctions-aml-screening/counterpartyName :sanctions-aml-screening/counterpartyJurisdiction :sanctions-aml-screening/executedAt :sanctions-aml-screening/screeningResult :sanctions-aml-screening/caseId])
-    (:invariant "A TransactionRecord with amountUsd below the active ScreeningRule's thresholdUsd must not generate a case unless a name-match rule independe")
-    (:meaning "enforces that transaction screening respects the DEFAULT_TRANSACTION_THRESHOLD_USD constant"))
+    (:required [:sanctions-aml-screening/transactionId :sanctions-aml-screening/amountUsd :sanctions-aml-screening/counterpartyId :sanctions-aml-screening/executedAt :sanctions-aml-screening/isFlagged])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "Financial transaction subject to AML screening and threshold evaluation."))
 
   (class :sanctions-aml-screening/AuditTrailEntry
     (:extends [:kotoba/Resource])
-    (:implements [:sanctions-aml-screening/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :sanctions-aml-screening/entryId)
-    (:required [:sanctions-aml-screening/entryId :sanctions-aml-screening/actionType :sanctions-aml-screening/actorId :sanctions-aml-screening/occurredAt :sanctions-aml-screening/detailPayload :sanctions-aml-screening/isImmutable])
+    (:required [:sanctions-aml-screening/entryId :sanctions-aml-screening/actionType :sanctions-aml-screening/actorId :sanctions-aml-screening/occurredAt :sanctions-aml-screening/details :sanctions-aml-screening/caseId])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "An immutable log entry recording a screening decision, rule change, or case action for regulatory compliance."))
+    (:meaning "Immutable log entry recording state changes and actions within the screening domain."))
 
   (relation :sanctions-aml-screening/customerHasCases
     (:from :sanctions-aml-screening/CustomerProfile)
     (:to :sanctions-aml-screening/ScreeningCase)
     (:foreign-key :sanctions-aml-screening/entityId))
 
-  (relation :sanctions-aml-screening/caseReferencesTransaction
+  (relation :sanctions-aml-screening/caseReferencesList
     (:from :sanctions-aml-screening/ScreeningCase)
-    (:to :sanctions-aml-screening/TransactionRecord)
+    (:to :sanctions-aml-screening/SanctionsList)
     (:foreign-key :sanctions-aml-screening/caseId))
 
-  (relation :sanctions-aml-screening/ruleEvaluatesAgainstList
+  (relation :sanctions-aml-screening/ruleAppliesToCustomer
     (:from :sanctions-aml-screening/ScreeningRule)
-    (:to :sanctions-aml-screening/SanctionsList)
+    (:to :sanctions-aml-screening/CustomerProfile)
     (:foreign-key :sanctions-aml-screening/ruleId))
 
-  (relation :sanctions-aml-screening/transactionScreenedAgainstList
+  (relation :sanctions-aml-screening/transactionBelongsToCustomer
     (:from :sanctions-aml-screening/TransactionRecord)
-    (:to :sanctions-aml-screening/SanctionsList)
+    (:to :sanctions-aml-screening/CustomerProfile)
     (:foreign-key :sanctions-aml-screening/transactionId))
 
-  (relation :sanctions-aml-screening/auditEntryForCase
-    (:from :sanctions-aml-screening/AuditTrailEntry)
-    (:to :sanctions-aml-screening/ScreeningCase)
-    (:foreign-key :sanctions-aml-screening/entryId))
+  (relation :sanctions-aml-screening/caseGeneratedAuditEntry
+    (:from :sanctions-aml-screening/ScreeningCase)
+    (:to :sanctions-aml-screening/AuditTrailEntry)
+    (:foreign-key :sanctions-aml-screening/caseId))
+
+  (cross-relation :sanctions-aml-screening/sanctionsAmlScreeningToRepositoryAnchor
+    (:from :sanctions-aml-screening/CustomerProfile)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :sanctions-aml-screening/repositoryAnchorId))
+
+  (cross-relation :sanctions-aml-screening/sanctionsAmlScreeningToCanonicalParent
+    (:from :sanctions-aml-screening/CustomerProfile)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :sanctions-aml-screening/canonicalTargetId))
 
   (action :sanctions-aml-screening/initiate-screening
     (:target :sanctions-aml-screening/CustomerProfile)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Trigger a full screening evaluation of a customer profile against all active sanctions lists and rules."))
+    (:meaning "Trigger a sanctions screening run against the specified customer profile using active rules."))
 
   (action :sanctions-aml-screening/open-case
     (:target :sanctions-aml-screening/ScreeningCase)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Create a new investigation case from a screening alert or manual referral."))
-
-  (action :sanctions-aml-screening/update-rule
-    (:target :sanctions-aml-screening/ScreeningRule)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Modify a screening rule's parameters, threshold, or active status and publish the change event."))
-
-  (action :sanctions-aml-screening/sync-sanctions-list
-    (:target :sanctions-aml-screening/SanctionsList)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Re-fetch the latest entries from the designation list publisher and update the local catalog."))
+    (:meaning "Create a new investigation case linked to a customer when a screening match is detected."))
 
   (action :sanctions-aml-screening/close-case
     (:target :sanctions-aml-screening/ScreeningCase)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Resolve and close an investigation case with a final disposition."))
+    (:meaning "Mark a screening case as resolved and record the closure timestamp."))
+
+  (action :sanctions-aml-screening/sync-sanctions-list
+    (:target :sanctions-aml-screening/SanctionsList)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Re-fetch the latest entries from the designation list source and update the entry count."))
+
+  (action :sanctions-aml-screening/update-rule
+    (:target :sanctions-aml-screening/ScreeningRule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Modify the threshold value or activation status of a screening rule."))
 
 )

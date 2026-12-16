@@ -3,8 +3,30 @@ export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami
 export const ONTOLOGY_NAMESPACE = "cloud.itonami.sanctionsamlscreening" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiScreener" as const;
 export const ONTOLOGY_DISPLAY_NAME = "Sanctions & AML Screening Ontology" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for screening customer names and transactions against international sanctions designation lists, managing cases, rules, and audit trails within the cloud-itonami compliance fleet." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
+export const ONTOLOGY_SUMMARY = "Governed ontology for screening customer profiles and transactions against international sanctions designation lists, managing cases, rules, and audit trails." as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "sanctionsAmlScreeningToRepositoryAnchor",
+    "fromObject": "CustomerProfile",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "sanctionsAmlScreeningToCanonicalParent",
+    "fromObject": "CustomerProfile",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 2 as const;
 export const SDK_PACKAGE_NAME = "@itonami/sanctions-aml-screening-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
@@ -33,17 +55,17 @@ export const ACTION_BINDINGS = {
     "objectType": "ScreeningCase",
     "primaryKey": "caseId"
   },
-  "update-rule": {
-    "objectType": "ScreeningRule",
-    "primaryKey": "ruleId"
+  "close-case": {
+    "objectType": "ScreeningCase",
+    "primaryKey": "caseId"
   },
   "sync-sanctions-list": {
     "objectType": "SanctionsList",
     "primaryKey": "listId"
   },
-  "close-case": {
-    "objectType": "ScreeningCase",
-    "primaryKey": "caseId"
+  "update-rule": {
+    "objectType": "ScreeningRule",
+    "primaryKey": "ruleId"
   }
 } as const;
 export type ActionApiName = keyof typeof ACTION_BINDINGS;

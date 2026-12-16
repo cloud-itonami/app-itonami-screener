@@ -11,8 +11,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace closeCase {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    assignedOfficer: {
-      displayName: 'AssignedOfficer';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -26,7 +26,7 @@ export namespace closeCase {
     closedAt: {
       displayName: 'ClosedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
     createdAt: {
@@ -47,12 +47,6 @@ export namespace closeCase {
       nullable: true;
       type: 'string';
     };
-    entryId: {
-      displayName: 'EntryId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -65,16 +59,34 @@ export namespace closeCase {
       nullable: false;
       type: 'string';
     };
+    isEscalated: {
+      displayName: 'IsEscalated';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     openedAt: {
       displayName: 'OpenedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     severity: {
       displayName: 'Severity';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     status: {
@@ -98,14 +110,14 @@ export namespace closeCase {
   };
 
   /**
-   * Resolve and close an investigation case with a final disposition.
+   * Mark a screening case as resolved and record the closure timestamp.
    */
   export interface Params {
-    readonly assignedOfficer?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly caseId: ActionParam.PrimitiveType<'string'>;
 
-    readonly closedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly closedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -113,15 +125,19 @@ export namespace closeCase {
 
     readonly entityId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly entryId?: ActionParam.PrimitiveType<'string'> | null;
-
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly isEscalated?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly openedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly severity: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly severity?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly status: ActionParam.PrimitiveType<'string'>;
 
@@ -133,7 +149,7 @@ export namespace closeCase {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Resolve and close an investigation case with a final disposition.
+     * Mark a screening case as resolved and record the closure timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: closeCase.Params,
@@ -148,23 +164,25 @@ export namespace closeCase {
 }
 
 /**
- * Resolve and close an investigation case with a final disposition.
+ * Mark a screening case as resolved and record the closure timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [assignedOfficer]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} caseId
- * @param {ActionParam.PrimitiveType<"timestamp">} [closedAt]
+ * @param {ActionParam.PrimitiveType<"timestamp">} closedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} [entityId]
- * @param {ActionParam.PrimitiveType<"string">} [entryId]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"boolean">} [isEscalated]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"timestamp">} openedAt
- * @param {ActionParam.PrimitiveType<"string">} severity
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [severity]
  * @param {ActionParam.PrimitiveType<"string">} status
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -172,7 +190,7 @@ export namespace closeCase {
 export interface closeCase extends ActionDefinition<closeCase.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'closeCase';
-    description: 'Resolve and close an investigation case with a final disposition.';
+    description: 'Mark a screening case as resolved and record the closure timestamp.';
     displayName: 'Close Case';
     modifiedEntities: {
       ScreeningCase: {

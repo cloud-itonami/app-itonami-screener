@@ -11,17 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace initiateScreening {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    countryCode: {
+      displayName: 'CountryCode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    displayName: {
-      displayName: 'DisplayName';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -41,6 +47,12 @@ export namespace initiateScreening {
       nullable: false;
       type: 'string';
     };
+    fullName: {
+      displayName: 'FullName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
@@ -53,22 +65,40 @@ export namespace initiateScreening {
       nullable: true;
       type: 'boolean';
     };
-    jurisdictionCode: {
-      displayName: 'JurisdictionCode';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     lastScreenedAt: {
       displayName: 'LastScreenedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     riskTier: {
       displayName: 'RiskTier';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ruleId: {
+      displayName: 'RuleId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    transactionId: {
+      displayName: 'TransactionId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,12 +116,14 @@ export namespace initiateScreening {
   };
 
   /**
-   * Trigger a full screening evaluation of a customer profile against all active sanctions lists and rules.
+   * Trigger a sanctions screening run against the specified customer profile using active rules.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly displayName: ActionParam.PrimitiveType<'string'>;
+    readonly countryCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -99,15 +131,23 @@ export namespace initiateScreening {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly fullName: ActionParam.PrimitiveType<'string'>;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly isPep?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly jurisdictionCode: ActionParam.PrimitiveType<'string'>;
-
     readonly lastScreenedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly riskTier: ActionParam.PrimitiveType<'string'>;
+
+    readonly ruleId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly transactionId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +157,7 @@ export namespace initiateScreening {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Trigger a full screening evaluation of a customer profile against all active sanctions lists and rules.
+     * Trigger a sanctions screening run against the specified customer profile using active rules.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: initiateScreening.Params,
@@ -132,29 +172,34 @@ export namespace initiateScreening {
 }
 
 /**
- * Trigger a full screening evaluation of a customer profile against all active sanctions lists and rules.
+ * Trigger a sanctions screening run against the specified customer profile using active rules.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} countryCode
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} displayName
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"string">} fullName
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isPep]
- * @param {ActionParam.PrimitiveType<"string">} jurisdictionCode
  * @param {ActionParam.PrimitiveType<"timestamp">} [lastScreenedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} riskTier
+ * @param {ActionParam.PrimitiveType<"string">} [ruleId]
+ * @param {ActionParam.PrimitiveType<"string">} [transactionId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface initiateScreening extends ActionDefinition<initiateScreening.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'initiateScreening';
-    description: 'Trigger a full screening evaluation of a customer profile against all active sanctions lists and rules.';
+    description: 'Trigger a sanctions screening run against the specified customer profile using active rules.';
     displayName: 'Initiate Screening';
     modifiedEntities: {
       CustomerProfile: {

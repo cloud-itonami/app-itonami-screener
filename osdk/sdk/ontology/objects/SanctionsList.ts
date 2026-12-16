@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ScreeningRule } from './ScreeningRule.js';
-import type { TransactionRecord } from './TransactionRecord.js';
+import type { ScreeningCase } from './ScreeningCase.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,27 +17,39 @@ import type {
 
 export namespace SanctionsList {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'caseId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entryCount'
     | 'executionMode'
     | 'governanceStatus'
     | 'isActive'
-    | 'issuingAuthority'
-    | 'jurisdictionCode'
     | 'lastSyncedAt'
     | 'listId'
-    | 'listName'
-    | 'ruleId'
-    | 'transactionId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourceAuthority'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly rule: $SingleLinkAccessor<ScreeningRule>;
-    readonly transaction: $SingleLinkAccessor<TransactionRecord>;
+    readonly case: $SingleLinkAccessor<ScreeningCase>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CaseId'
+     */
+    readonly caseId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -51,6 +62,12 @@ export namespace SanctionsList {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntryCount'
+     */
+    readonly entryCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -72,18 +89,6 @@ export namespace SanctionsList {
     /**
      *   property status: active
      *
-     *   display name: 'IssuingAuthority'
-     */
-    readonly issuingAuthority: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'JurisdictionCode'
-     */
-    readonly jurisdictionCode: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'LastSyncedAt'
      */
     readonly lastSyncedAt: $PropType['timestamp'] | undefined;
@@ -96,21 +101,21 @@ export namespace SanctionsList {
     /**
      *   property status: active
      *
-     *   display name: 'ListName'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly listName: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RuleId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly ruleId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TransactionId'
+     *   display name: 'SourceAuthority'
      */
-    readonly transactionId: $PropType['string'] | undefined;
+    readonly sourceAuthority: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -153,7 +158,7 @@ export interface SanctionsList extends $ObjectTypeDefinition {
     strictProps: SanctionsList.StrictProps;
     requiredProps: 'listId';
     apiName: 'SanctionsList';
-    description: 'A regulatory designation list (e.g., OFAC SDN, UN Security Council, EU FSF, UK OFSI, Japan MOF) against which entities are screened.';
+    description: 'Reference record for a sanctions designation list sourced from a regulatory authority.';
     displayName: 'Sanctions Designation List';
     icon: {
       type: 'blueprint';
@@ -162,19 +167,30 @@ export interface SanctionsList extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      rule: $ObjectMetadata.Link<ScreeningRule, false>;
-      transaction: $ObjectMetadata.Link<TransactionRecord, false>;
+      case: $ObjectMetadata.Link<ScreeningCase, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'listId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CaseId'
+       */
+      caseId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -187,6 +203,12 @@ export interface SanctionsList extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntryCount'
+       */
+      entryCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -208,18 +230,6 @@ export interface SanctionsList extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IssuingAuthority'
-       */
-      issuingAuthority: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'JurisdictionCode'
-       */
-      jurisdictionCode: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'LastSyncedAt'
        */
       lastSyncedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -232,21 +242,21 @@ export interface SanctionsList extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ListName'
+       *   display name: 'OntologyVerificationState'
        */
-      listName: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RuleId'
+       *   display name: 'RepositoryAnchorId'
        */
-      ruleId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TransactionId'
+       *   display name: 'SourceAuthority'
        */
-      transactionId: $PropertyDef<'string', 'nullable', 'single'>;
+      sourceAuthority: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

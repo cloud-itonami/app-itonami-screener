@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-screener under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,21 +128,26 @@ export const objCustomerProfile = defineObject({
   apiName: "CustomerProfile",
   displayName: "Customer Profile",
   pluralDisplayName: "Customer Profiles",
-  description: "A screened entity (natural person or legal entity) subject to sanctions and AML screening across the cloud-itonami fleet.",
+  description: "Entity record representing a screened party subject to sanctions and AML review.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    displayName: str(),
-    jurisdictionCode: str(),
+    fullName: str(),
+    countryCode: str(),
     riskTier: str(),
     lastScreenedAt: ts(),
     isPep: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    ruleId: str(),
+    transactionId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,23 +157,25 @@ export const objScreeningCase = defineObject({
   apiName: "ScreeningCase",
   displayName: "Screening Case",
   pluralDisplayName: "Screening Cases",
-  description: "An investigation case opened when a screening match or alert is triggered against a customer profile.",
+  description: "Investigation case opened when a screening match or alert is triggered.",
   primaryKeyPropertyApiName: "caseId",
   titlePropertyApiName: "caseId",
   implementsInterfaces: interfaceMapping,
   properties: {
     caseId: str(),
     status: str(),
-    severity: str(),
     openedAt: ts(),
     closedAt: ts(),
-    assignedOfficer: str(),
+    severity: str(),
+    isEscalated: bool(),
     entityId: str(),
-    entryId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -134,23 +185,24 @@ export const objSanctionsList = defineObject({
   apiName: "SanctionsList",
   displayName: "Sanctions Designation List",
   pluralDisplayName: "Sanctions Designation Lists",
-  description: "A regulatory designation list (e.g., OFAC SDN, UN Security Council, EU FSF, UK OFSI, Japan MOF) against which entities are screened.",
+  description: "Reference record for a sanctions designation list sourced from a regulatory authority.",
   primaryKeyPropertyApiName: "listId",
   titlePropertyApiName: "listId",
   implementsInterfaces: interfaceMapping,
   properties: {
     listId: str(),
-    listName: str(),
-    issuingAuthority: str(),
-    jurisdictionCode: str(),
+    sourceAuthority: str(),
     lastSyncedAt: ts(),
+    entryCount: int(),
     isActive: bool(),
-    ruleId: str(),
-    transactionId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    caseId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -160,20 +212,22 @@ export const objScreeningRule = defineObject({
   apiName: "ScreeningRule",
   displayName: "Screening Rule",
   pluralDisplayName: "Screening Rules",
-  description: "A configurable rule within the rules engine that evaluates customer names or transactions against sanctions lists and risk thresholds.",
+  description: "Configurable rule governing how screening logic evaluates customer and transaction data.",
   primaryKeyPropertyApiName: "ruleId",
   titlePropertyApiName: "ruleId",
   implementsInterfaces: interfaceMapping,
   properties: {
     ruleId: str(),
     ruleType: str(),
-    thresholdUsd: dbl(),
+    thresholdValue: dbl(),
     isActive: bool(),
-    version: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -183,22 +237,23 @@ export const objTransactionRecord = defineObject({
   apiName: "TransactionRecord",
   displayName: "Transaction Record",
   pluralDisplayName: "Transaction Records",
-  description: "A financial transaction ingested via ksqlDB and evaluated against screening rules and sanctions lists.",
+  description: "Financial transaction subject to AML screening and threshold evaluation.",
   primaryKeyPropertyApiName: "transactionId",
   titlePropertyApiName: "transactionId",
   implementsInterfaces: interfaceMapping,
   properties: {
     transactionId: str(),
     amountUsd: dbl(),
-    counterpartyName: str(),
-    counterpartyJurisdiction: str(),
+    counterpartyId: str(),
     executedAt: ts(),
-    screeningResult: str(),
-    caseId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isFlagged: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -208,7 +263,7 @@ export const objAuditTrailEntry = defineObject({
   apiName: "AuditTrailEntry",
   displayName: "Audit Trail Entry",
   pluralDisplayName: "Audit Trail Entrys",
-  description: "An immutable log entry recording a screening decision, rule change, or case action for regulatory compliance.",
+  description: "Immutable log entry recording state changes and actions within the screening domain.",
   primaryKeyPropertyApiName: "entryId",
   titlePropertyApiName: "entryId",
   implementsInterfaces: interfaceMapping,
@@ -217,12 +272,15 @@ export const objAuditTrailEntry = defineObject({
     actionType: str(),
     actorId: str(),
     occurredAt: ts(),
-    detailPayload: str(),
-    isImmutable: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    details: str(),
+    caseId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -251,19 +309,19 @@ export const linkCustomerHasCases = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkCaseReferencesTransaction = defineLink({
-  apiName: "caseReferencesTransaction",
+export const linkCaseReferencesList = defineLink({
+  apiName: "caseReferencesList",
   one: {
     object: objScreeningCase,
     metadata: {
-      apiName: "transactions",
-      displayName: "transactions",
-      pluralDisplayName: "transactions",
+      apiName: "referencedLists",
+      displayName: "referencedLists",
+      pluralDisplayName: "referencedLists",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objTransactionRecord,
+    object: objSanctionsList,
     metadata: {
       apiName: "case",
       displayName: "case",
@@ -274,19 +332,19 @@ export const linkCaseReferencesTransaction = defineLink({
   manyForeignKeyProperty: "caseId",
 });
 
-export const linkRuleEvaluatesAgainstList = defineLink({
-  apiName: "ruleEvaluatesAgainstList",
+export const linkRuleAppliesToCustomer = defineLink({
+  apiName: "ruleAppliesToCustomer",
   one: {
     object: objScreeningRule,
     metadata: {
-      apiName: "targetLists",
-      displayName: "targetLists",
-      pluralDisplayName: "targetLists",
+      apiName: "applicableCustomers",
+      displayName: "applicableCustomers",
+      pluralDisplayName: "applicableCustomers",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSanctionsList,
+    object: objCustomerProfile,
     metadata: {
       apiName: "rule",
       displayName: "rule",
@@ -297,62 +355,108 @@ export const linkRuleEvaluatesAgainstList = defineLink({
   manyForeignKeyProperty: "ruleId",
 });
 
-export const linkTransactionScreenedAgainstList = defineLink({
-  apiName: "transactionScreenedAgainstList",
+export const linkTransactionBelongsToCustomer = defineLink({
+  apiName: "transactionBelongsToCustomer",
   one: {
     object: objTransactionRecord,
     metadata: {
-      apiName: "matchedLists",
-      displayName: "matchedLists",
-      pluralDisplayName: "matchedLists",
+      apiName: "transactions",
+      displayName: "transactions",
+      pluralDisplayName: "transactions",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSanctionsList,
+    object: objCustomerProfile,
     metadata: {
-      apiName: "transaction",
-      displayName: "transaction",
-      pluralDisplayName: "transaction",
+      apiName: "customer",
+      displayName: "customer",
+      pluralDisplayName: "customer",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "transactionId",
 });
 
-export const linkAuditEntryForCase = defineLink({
-  apiName: "auditEntryForCase",
+export const linkCaseGeneratedAuditEntry = defineLink({
+  apiName: "caseGeneratedAuditEntry",
   one: {
-    object: objAuditTrailEntry,
+    object: objScreeningCase,
     metadata: {
-      apiName: "relatedCases",
-      displayName: "relatedCases",
-      pluralDisplayName: "relatedCases",
+      apiName: "auditEntries",
+      displayName: "auditEntries",
+      pluralDisplayName: "auditEntries",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objScreeningCase,
+    object: objAuditTrailEntry,
     metadata: {
-      apiName: "auditEntry",
-      displayName: "auditEntry",
-      pluralDisplayName: "auditEntry",
+      apiName: "case",
+      displayName: "case",
+      pluralDisplayName: "case",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entryId",
+  manyForeignKeyProperty: "caseId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "sanctionsAmlScreeningToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "sanctionsAmlScreeningGovernedRecords",
+      displayName: "sanctionsAmlScreeningGovernedRecords",
+      pluralDisplayName: "sanctionsAmlScreeningGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCustomerProfile,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "sanctionsAmlScreeningToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "sanctionsAmlScreeningDomainItems",
+      displayName: "sanctionsAmlScreeningDomainItems",
+      pluralDisplayName: "sanctionsAmlScreeningDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCustomerProfile,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionInitiateScreening = defineCreateObjectAction({
   objectType: objCustomerProfile,
   apiName: "initiate-screening",
   displayName: "Initiate Screening",
-  description: "Trigger a full screening evaluation of a customer profile against all active sanctions lists and rules.",
+  description: "Trigger a sanctions screening run against the specified customer profile using active rules.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    displayName: reqStr(),
-    jurisdictionCode: reqStr(),
+    fullName: reqStr(),
+    countryCode: reqStr(),
     riskTier: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
@@ -366,51 +470,13 @@ export const actionOpenCase = defineCreateObjectAction({
   objectType: objScreeningCase,
   apiName: "open-case",
   displayName: "Open Case",
-  description: "Create a new investigation case from a screening alert or manual referral.",
+  description: "Create a new investigation case linked to a customer when a screening match is detected.",
   status: "active",
   parameterConfiguration: {
     caseId: reqStr(),
     status: reqStr(),
-    severity: reqStr(),
     openedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionUpdateRule = defineCreateObjectAction({
-  objectType: objScreeningRule,
-  apiName: "update-rule",
-  displayName: "Update Screening Rule",
-  description: "Modify a screening rule's parameters, threshold, or active status and publish the change event.",
-  status: "active",
-  parameterConfiguration: {
-    ruleId: reqStr(),
-    ruleType: reqStr(),
-    thresholdUsd: reqDbl(),
-    isActive: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionSyncSanctionsList = defineCreateObjectAction({
-  objectType: objSanctionsList,
-  apiName: "sync-sanctions-list",
-  displayName: "Sync Sanctions List",
-  description: "Re-fetch the latest entries from the designation list publisher and update the local catalog.",
-  status: "active",
-  parameterConfiguration: {
-    listId: reqStr(),
-    listName: reqStr(),
-    issuingAuthority: reqStr(),
-    jurisdictionCode: reqStr(),
+    closedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -423,13 +489,51 @@ export const actionCloseCase = defineCreateObjectAction({
   objectType: objScreeningCase,
   apiName: "close-case",
   displayName: "Close Case",
-  description: "Resolve and close an investigation case with a final disposition.",
+  description: "Mark a screening case as resolved and record the closure timestamp.",
   status: "active",
   parameterConfiguration: {
     caseId: reqStr(),
     status: reqStr(),
-    severity: reqStr(),
     openedAt: reqTs(),
+    closedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionSyncSanctionsList = defineCreateObjectAction({
+  objectType: objSanctionsList,
+  apiName: "sync-sanctions-list",
+  displayName: "Sync Sanctions List",
+  description: "Re-fetch the latest entries from the designation list source and update the entry count.",
+  status: "active",
+  parameterConfiguration: {
+    listId: reqStr(),
+    sourceAuthority: reqStr(),
+    lastSyncedAt: reqTs(),
+    entryCount: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionUpdateRule = defineCreateObjectAction({
+  objectType: objScreeningRule,
+  apiName: "update-rule",
+  displayName: "Update Rule",
+  description: "Modify the threshold value or activation status of a screening rule.",
+  status: "active",
+  parameterConfiguration: {
+    ruleId: reqStr(),
+    ruleType: reqStr(),
+    thresholdValue: reqDbl(),
+    isActive: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

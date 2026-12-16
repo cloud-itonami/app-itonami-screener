@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ScreeningCase } from './ScreeningCase.js';
-import type { SanctionsList } from './SanctionsList.js';
+import type { CustomerProfile } from './CustomerProfile.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,22 +18,22 @@ import type {
 export namespace TransactionRecord {
   export type PropertyKeys =
     | 'amountUsd'
-    | 'caseId'
-    | 'counterpartyJurisdiction'
-    | 'counterpartyName'
+    | 'canonicalTargetId'
+    | 'counterpartyId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executedAt'
     | 'executionMode'
     | 'governanceStatus'
-    | 'screeningResult'
+    | 'isFlagged'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'transactionId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly case: $SingleLinkAccessor<ScreeningCase>;
-    readonly matchedLists: SanctionsList.ObjectSet;
+    readonly transactions: CustomerProfile.ObjectSet;
   }
 
   export interface Props {
@@ -47,21 +46,15 @@ export namespace TransactionRecord {
     /**
      *   property status: active
      *
-     *   display name: 'CaseId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly caseId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CounterpartyJurisdiction'
+     *   display name: 'CounterpartyId'
      */
-    readonly counterpartyJurisdiction: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CounterpartyName'
-     */
-    readonly counterpartyName: $PropType['string'] | undefined;
+    readonly counterpartyId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -95,9 +88,21 @@ export namespace TransactionRecord {
     /**
      *   property status: active
      *
-     *   display name: 'ScreeningResult'
+     *   display name: 'IsFlagged'
      */
-    readonly screeningResult: $PropType['string'] | undefined;
+    readonly isFlagged: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +151,7 @@ export interface TransactionRecord extends $ObjectTypeDefinition {
     strictProps: TransactionRecord.StrictProps;
     requiredProps: 'transactionId';
     apiName: 'TransactionRecord';
-    description: 'A financial transaction ingested via ksqlDB and evaluated against screening rules and sanctions lists.';
+    description: 'Financial transaction subject to AML screening and threshold evaluation.';
     displayName: 'Transaction Record';
     icon: {
       type: 'blueprint';
@@ -155,14 +160,13 @@ export interface TransactionRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      case: $ObjectMetadata.Link<ScreeningCase, false>;
-      matchedLists: $ObjectMetadata.Link<SanctionsList, true>;
+      transactions: $ObjectMetadata.Link<CustomerProfile, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'transactionId';
@@ -177,21 +181,15 @@ export interface TransactionRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CaseId'
+       *   display name: 'CanonicalTargetId'
        */
-      caseId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CounterpartyJurisdiction'
+       *   display name: 'CounterpartyId'
        */
-      counterpartyJurisdiction: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CounterpartyName'
-       */
-      counterpartyName: $PropertyDef<'string', 'nullable', 'single'>;
+      counterpartyId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -225,9 +223,21 @@ export interface TransactionRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ScreeningResult'
+       *   display name: 'IsFlagged'
        */
-      screeningResult: $PropertyDef<'string', 'nullable', 'single'>;
+      isFlagged: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

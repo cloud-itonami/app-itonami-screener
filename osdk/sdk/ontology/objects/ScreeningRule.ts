@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { SanctionsList } from './SanctionsList.js';
+import type { CustomerProfile } from './CustomerProfile.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,23 +17,31 @@ import type {
 
 export namespace ScreeningRule {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
     | 'isActive'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'ruleId'
     | 'ruleType'
-    | 'thresholdUsd'
+    | 'thresholdValue'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'version';
+    | 'validationDigest';
 
   export interface Links {
-    readonly targetLists: SanctionsList.ObjectSet;
+    readonly applicableCustomers: CustomerProfile.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,6 +75,18 @@ export namespace ScreeningRule {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'RuleId'
      */
     readonly ruleId: $PropType['string'];
@@ -79,9 +99,9 @@ export namespace ScreeningRule {
     /**
      *   property status: active
      *
-     *   display name: 'ThresholdUsd'
+     *   display name: 'ThresholdValue'
      */
-    readonly thresholdUsd: $PropType['double'] | undefined;
+    readonly thresholdValue: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -94,12 +114,6 @@ export namespace ScreeningRule {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Version'
-     */
-    readonly version: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -130,7 +144,7 @@ export interface ScreeningRule extends $ObjectTypeDefinition {
     strictProps: ScreeningRule.StrictProps;
     requiredProps: 'ruleId';
     apiName: 'ScreeningRule';
-    description: 'A configurable rule within the rules engine that evaluates customer names or transactions against sanctions lists and risk thresholds.';
+    description: 'Configurable rule governing how screening logic evaluates customer and transaction data.';
     displayName: 'Screening Rule';
     icon: {
       type: 'blueprint';
@@ -139,18 +153,24 @@ export interface ScreeningRule extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      targetLists: $ObjectMetadata.Link<SanctionsList, true>;
+      applicableCustomers: $ObjectMetadata.Link<CustomerProfile, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'ruleId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,6 +204,18 @@ export interface ScreeningRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'RuleId'
        */
       ruleId: $PropertyDef<'string', 'non-nullable', 'single'>;
@@ -196,9 +228,9 @@ export interface ScreeningRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ThresholdUsd'
+       *   display name: 'ThresholdValue'
        */
-      thresholdUsd: $PropertyDef<'double', 'nullable', 'single'>;
+      thresholdValue: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -211,12 +243,6 @@ export interface ScreeningRule extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Version'
-       */
-      version: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.ScreeningRule';
     status: 'ACTIVE';

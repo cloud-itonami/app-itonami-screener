@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace syncSanctionsList {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    caseId: {
+      displayName: 'CaseId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -22,6 +34,12 @@ export namespace syncSanctionsList {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entryCount: {
+      displayName: 'EntryCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -41,22 +59,10 @@ export namespace syncSanctionsList {
       nullable: true;
       type: 'boolean';
     };
-    issuingAuthority: {
-      displayName: 'IssuingAuthority';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    jurisdictionCode: {
-      displayName: 'JurisdictionCode';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     lastSyncedAt: {
       displayName: 'LastSyncedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
     listId: {
@@ -65,22 +71,22 @@ export namespace syncSanctionsList {
       nullable: false;
       type: 'string';
     };
-    listName: {
-      displayName: 'ListName';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceAuthority: {
+      displayName: 'SourceAuthority';
       multiplicity: false;
       nullable: false;
-      type: 'string';
-    };
-    ruleId: {
-      displayName: 'RuleId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    transactionId: {
-      displayName: 'TransactionId';
-      multiplicity: false;
-      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -98,12 +104,18 @@ export namespace syncSanctionsList {
   };
 
   /**
-   * Re-fetch the latest entries from the designation list publisher and update the local catalog.
+   * Re-fetch the latest entries from the designation list source and update the entry count.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly caseId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entryCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
@@ -111,19 +123,15 @@ export namespace syncSanctionsList {
 
     readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly issuingAuthority: ActionParam.PrimitiveType<'string'>;
-
-    readonly jurisdictionCode: ActionParam.PrimitiveType<'string'>;
-
-    readonly lastSyncedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly lastSyncedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly listId: ActionParam.PrimitiveType<'string'>;
 
-    readonly listName: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly ruleId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly transactionId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly sourceAuthority: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -133,7 +141,7 @@ export namespace syncSanctionsList {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Re-fetch the latest entries from the designation list publisher and update the local catalog.
+     * Re-fetch the latest entries from the designation list source and update the entry count.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: syncSanctionsList.Params,
@@ -148,31 +156,32 @@ export namespace syncSanctionsList {
 }
 
 /**
- * Re-fetch the latest entries from the designation list publisher and update the local catalog.
+ * Re-fetch the latest entries from the designation list source and update the entry count.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} [caseId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"integer">} entryCount
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"string">} issuingAuthority
- * @param {ActionParam.PrimitiveType<"string">} jurisdictionCode
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastSyncedAt]
+ * @param {ActionParam.PrimitiveType<"timestamp">} lastSyncedAt
  * @param {ActionParam.PrimitiveType<"string">} listId
- * @param {ActionParam.PrimitiveType<"string">} listName
- * @param {ActionParam.PrimitiveType<"string">} [ruleId]
- * @param {ActionParam.PrimitiveType<"string">} [transactionId]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sourceAuthority
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface syncSanctionsList extends ActionDefinition<syncSanctionsList.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'syncSanctionsList';
-    description: 'Re-fetch the latest entries from the designation list publisher and update the local catalog.';
+    description: 'Re-fetch the latest entries from the designation list source and update the entry count.';
     displayName: 'Sync Sanctions List';
     modifiedEntities: {
       SanctionsList: {
