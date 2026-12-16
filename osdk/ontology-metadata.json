@@ -2,7 +2,7 @@
   "actionTypes": {
     "close-case": {
       "apiName": "close-case",
-      "description": "Resolve and close an investigation case with a final disposition.",
+      "description": "Mark a screening case as resolved and record the closure timestamp.",
       "displayName": "Close Case",
       "operations": [
         {
@@ -11,12 +11,12 @@
         }
       ],
       "parameters": {
-        "assignedOfficer": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AssignedOfficer",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -35,7 +35,7 @@
           },
           "description": "",
           "displayName": "ClosedAt",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "createdAt": {
@@ -62,15 +62,6 @@
           },
           "description": "",
           "displayName": "EntityId",
-          "required": false,
-          "typeClasses": []
-        },
-        "entryId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntryId",
           "required": false,
           "typeClasses": []
         },
@@ -136,6 +127,24 @@
             }
           }
         },
+        "isEscalated": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsEscalated",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "openedAt": {
           "dataType": {
             "type": "timestamp"
@@ -145,13 +154,22 @@
           "required": true,
           "typeClasses": []
         },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "severity": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "Severity",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "status": {
@@ -187,7 +205,7 @@
     },
     "initiate-screening": {
       "apiName": "initiate-screening",
-      "description": "Trigger a full screening evaluation of a customer profile against all active sanctions lists and rules.",
+      "description": "Trigger a sanctions screening run against the specified customer profile using active rules.",
       "displayName": "Initiate Screening",
       "operations": [
         {
@@ -196,21 +214,30 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "countryCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CountryCode",
+          "required": true,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "displayName": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DisplayName",
           "required": true,
           "typeClasses": []
         },
@@ -258,6 +285,15 @@
               }
             }
           }
+        },
+        "fullName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "FullName",
+          "required": true,
+          "typeClasses": []
         },
         "governanceStatus": {
           "dataType": {
@@ -303,15 +339,6 @@
           "required": false,
           "typeClasses": []
         },
-        "jurisdictionCode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "JurisdictionCode",
-          "required": true,
-          "typeClasses": []
-        },
         "lastScreenedAt": {
           "dataType": {
             "type": "timestamp"
@@ -321,364 +348,30 @@
           "required": false,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "riskTier": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "RiskTier",
-          "required": true,
-          "typeClasses": []
-        },
-        "updatedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "UpdatedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "validationDigest": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ValidationDigest",
-          "required": true,
-          "typeClasses": []
-        }
-      },
-      "rid": "ri.action.initiate-screening",
-      "status": "ACTIVE"
-    },
-    "open-case": {
-      "apiName": "open-case",
-      "description": "Create a new investigation case from a screening alert or manual referral.",
-      "displayName": "Open Case",
-      "operations": [
-        {
-          "objectTypeApiName": "ScreeningCase",
-          "type": "createObject"
-        }
-      ],
-      "parameters": {
-        "assignedOfficer": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "AssignedOfficer",
-          "required": false,
-          "typeClasses": []
-        },
-        "caseId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "CaseId",
-          "required": true,
-          "typeClasses": []
-        },
-        "closedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "ClosedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "createdAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "egressPermitted": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "entityId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntityId",
-          "required": false,
-          "typeClasses": []
-        },
-        "entryId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntryId",
-          "required": false,
-          "typeClasses": []
-        },
-        "executionMode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ExecutionMode",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "VALIDATE_ONLY",
-                    "value": "VALIDATE_ONLY"
-                  },
-                  {
-                    "displayName": "VALIDATE_AND_EXECUTE",
-                    "value": "VALIDATE_AND_EXECUTE"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "governanceStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GovernanceStatus",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "admitted",
-                    "value": "admitted"
-                  },
-                  {
-                    "displayName": "passed",
-                    "value": "passed"
-                  },
-                  {
-                    "displayName": "recorded",
-                    "value": "recorded"
-                  },
-                  {
-                    "displayName": "blocked",
-                    "value": "blocked"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "openedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "OpenedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "severity": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "Severity",
-          "required": true,
-          "typeClasses": []
-        },
-        "status": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "Status",
-          "required": true,
-          "typeClasses": []
-        },
-        "updatedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "UpdatedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "validationDigest": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ValidationDigest",
-          "required": true,
-          "typeClasses": []
-        }
-      },
-      "rid": "ri.action.open-case",
-      "status": "ACTIVE"
-    },
-    "sync-sanctions-list": {
-      "apiName": "sync-sanctions-list",
-      "description": "Re-fetch the latest entries from the designation list publisher and update the local catalog.",
-      "displayName": "Sync Sanctions List",
-      "operations": [
-        {
-          "objectTypeApiName": "SanctionsList",
-          "type": "createObject"
-        }
-      ],
-      "parameters": {
-        "createdAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "egressPermitted": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "executionMode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ExecutionMode",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "VALIDATE_ONLY",
-                    "value": "VALIDATE_ONLY"
-                  },
-                  {
-                    "displayName": "VALIDATE_AND_EXECUTE",
-                    "value": "VALIDATE_AND_EXECUTE"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "governanceStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GovernanceStatus",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "admitted",
-                    "value": "admitted"
-                  },
-                  {
-                    "displayName": "passed",
-                    "value": "passed"
-                  },
-                  {
-                    "displayName": "recorded",
-                    "value": "recorded"
-                  },
-                  {
-                    "displayName": "blocked",
-                    "value": "blocked"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "isActive": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsActive",
-          "required": false,
-          "typeClasses": []
-        },
-        "issuingAuthority": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "IssuingAuthority",
-          "required": true,
-          "typeClasses": []
-        },
-        "jurisdictionCode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "JurisdictionCode",
-          "required": true,
-          "typeClasses": []
-        },
-        "lastSyncedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastSyncedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "listId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ListId",
-          "required": true,
-          "typeClasses": []
-        },
-        "listName": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ListName",
           "required": true,
           "typeClasses": []
         },
@@ -719,13 +412,410 @@
           "typeClasses": []
         }
       },
+      "rid": "ri.action.initiate-screening",
+      "status": "ACTIVE"
+    },
+    "open-case": {
+      "apiName": "open-case",
+      "description": "Create a new investigation case linked to a customer when a screening match is detected.",
+      "displayName": "Open Case",
+      "operations": [
+        {
+          "objectTypeApiName": "ScreeningCase",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "caseId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CaseId",
+          "required": true,
+          "typeClasses": []
+        },
+        "closedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ClosedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": false,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "isEscalated": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsEscalated",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "openedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "OpenedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "severity": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Severity",
+          "required": false,
+          "typeClasses": []
+        },
+        "status": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Status",
+          "required": true,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.open-case",
+      "status": "ACTIVE"
+    },
+    "sync-sanctions-list": {
+      "apiName": "sync-sanctions-list",
+      "description": "Re-fetch the latest entries from the designation list source and update the entry count.",
+      "displayName": "Sync Sanctions List",
+      "operations": [
+        {
+          "objectTypeApiName": "SanctionsList",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "caseId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CaseId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entryCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "EntryCount",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "isActive": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsActive",
+          "required": false,
+          "typeClasses": []
+        },
+        "lastSyncedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastSyncedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "listId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ListId",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceAuthority": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceAuthority",
+          "required": true,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
       "rid": "ri.action.sync-sanctions-list",
       "status": "ACTIVE"
     },
     "update-rule": {
       "apiName": "update-rule",
-      "description": "Modify a screening rule's parameters, threshold, or active status and publish the change event.",
-      "displayName": "Update Screening Rule",
+      "description": "Modify the threshold value or activation status of a screening rule.",
+      "displayName": "Update Rule",
       "operations": [
         {
           "objectTypeApiName": "ScreeningRule",
@@ -733,6 +823,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -822,6 +921,24 @@
           "required": true,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "ruleId": {
           "dataType": {
             "type": "string"
@@ -840,12 +957,12 @@
           "required": true,
           "typeClasses": []
         },
-        "thresholdUsd": {
+        "thresholdValue": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "ThresholdUsd",
+          "displayName": "ThresholdValue",
           "required": true,
           "typeClasses": []
         },
@@ -866,15 +983,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "version": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "Version",
-          "required": false,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.update-rule",
@@ -883,117 +991,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-screener under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AuditTrailEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1002,10 +1102,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "relatedCases",
-          "cardinality": "MANY",
-          "displayName": "relatedCases",
-          "linkTypeRid": "ri.AuditTrailEntry.audit-entry-for-case.ScreeningCase",
+          "apiName": "case",
+          "cardinality": "ONE",
+          "displayName": "case",
+          "foreignKeyPropertyApiName": "caseId",
+          "linkTypeRid": "ri.ScreeningCase.case-generated-audit-entry.AuditTrailEntry",
           "objectTypeApiName": "ScreeningCase",
           "status": "ACTIVE"
         }
@@ -1014,7 +1115,7 @@
         "aliases": [],
         "apiName": "AuditTrailEntry",
         "datasources": [],
-        "description": "An immutable log entry recording a screening decision, rule change, or case action for regulatory compliance.",
+        "description": "Immutable log entry recording state changes and actions within the screening domain.",
         "displayName": "Audit Trail Entry",
         "icon": {
           "color": "#2D72D2",
@@ -1048,6 +1149,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AuditTrailEntry.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "caseId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CaseId",
+            "rid": "ri.AuditTrailEntry.caseId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1060,12 +1185,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "detailPayload": {
+          "details": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DetailPayload",
-            "rid": "ri.AuditTrailEntry.detailPayload",
+            "displayName": "Details",
+            "rid": "ri.AuditTrailEntry.details",
             "status": {
               "type": "active"
             },
@@ -1120,24 +1245,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isImmutable": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsImmutable",
-            "rid": "ri.AuditTrailEntry.isImmutable",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "occurredAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "OccurredAt",
             "rid": "ri.AuditTrailEntry.occurredAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AuditTrailEntry.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AuditTrailEntry.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1178,7 +1315,7 @@
     "CustomerProfile": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1193,13 +1330,49 @@
           "linkTypeRid": "ri.CustomerProfile.customer-has-cases.ScreeningCase",
           "objectTypeApiName": "ScreeningCase",
           "status": "ACTIVE"
+        },
+        {
+          "apiName": "rule",
+          "cardinality": "ONE",
+          "displayName": "rule",
+          "foreignKeyPropertyApiName": "ruleId",
+          "linkTypeRid": "ri.ScreeningRule.rule-applies-to-customer.CustomerProfile",
+          "objectTypeApiName": "ScreeningRule",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "customer",
+          "cardinality": "ONE",
+          "displayName": "customer",
+          "foreignKeyPropertyApiName": "transactionId",
+          "linkTypeRid": "ri.TransactionRecord.transaction-belongs-to-customer.CustomerProfile",
+          "objectTypeApiName": "TransactionRecord",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.sanctions-aml-screening-to-repository-anchor.CustomerProfile",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.sanctions-aml-screening-to-canonical-parent.CustomerProfile",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
+          "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
         "apiName": "CustomerProfile",
         "datasources": [],
-        "description": "A screened entity (natural person or legal entity) subject to sanctions and AML screening across the cloud-itonami fleet.",
+        "description": "Entity record representing a screened party subject to sanctions and AML review.",
         "displayName": "Customer Profile",
         "icon": {
           "color": "#2D72D2",
@@ -1209,24 +1382,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.CustomerProfile.createdAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CustomerProfile.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "displayName": {
+          "countryCode": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DisplayName",
-            "rid": "ri.CustomerProfile.displayName",
+            "displayName": "CountryCode",
+            "rid": "ri.CustomerProfile.countryCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.CustomerProfile.createdAt",
             "status": {
               "type": "active"
             },
@@ -1269,6 +1454,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "fullName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "FullName",
+            "rid": "ri.CustomerProfile.fullName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1293,18 +1490,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "jurisdictionCode": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "JurisdictionCode",
-            "rid": "ri.CustomerProfile.jurisdictionCode",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "lastScreenedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1317,12 +1502,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CustomerProfile.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CustomerProfile.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "riskTier": {
             "dataType": {
               "type": "string"
             },
             "displayName": "RiskTier",
             "rid": "ri.CustomerProfile.riskTier",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ruleId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RuleId",
+            "rid": "ri.CustomerProfile.ruleId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "transactionId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TransactionId",
+            "rid": "ri.CustomerProfile.transactionId",
             "status": {
               "type": "active"
             },
@@ -1363,7 +1596,7 @@
     "SanctionsList": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1372,21 +1605,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "rule",
+          "apiName": "case",
           "cardinality": "ONE",
-          "displayName": "rule",
-          "foreignKeyPropertyApiName": "ruleId",
-          "linkTypeRid": "ri.ScreeningRule.rule-evaluates-against-list.SanctionsList",
-          "objectTypeApiName": "ScreeningRule",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "transaction",
-          "cardinality": "ONE",
-          "displayName": "transaction",
-          "foreignKeyPropertyApiName": "transactionId",
-          "linkTypeRid": "ri.TransactionRecord.transaction-screened-against-list.SanctionsList",
-          "objectTypeApiName": "TransactionRecord",
+          "displayName": "case",
+          "foreignKeyPropertyApiName": "caseId",
+          "linkTypeRid": "ri.ScreeningCase.case-references-list.SanctionsList",
+          "objectTypeApiName": "ScreeningCase",
           "status": "ACTIVE"
         }
       ],
@@ -1394,7 +1618,7 @@
         "aliases": [],
         "apiName": "SanctionsList",
         "datasources": [],
-        "description": "A regulatory designation list (e.g., OFAC SDN, UN Security Council, EU FSF, UK OFSI, Japan MOF) against which entities are screened.",
+        "description": "Reference record for a sanctions designation list sourced from a regulatory authority.",
         "displayName": "Sanctions Designation List",
         "icon": {
           "color": "#2D72D2",
@@ -1404,6 +1628,30 @@
         "pluralDisplayName": "",
         "primaryKey": "listId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SanctionsList.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "caseId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CaseId",
+            "rid": "ri.SanctionsList.caseId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1422,6 +1670,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.SanctionsList.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entryCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "EntryCount",
+            "rid": "ri.SanctionsList.entryCount",
             "status": {
               "type": "active"
             },
@@ -1464,30 +1724,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "issuingAuthority": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "IssuingAuthority",
-            "rid": "ri.SanctionsList.issuingAuthority",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "jurisdictionCode": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "JurisdictionCode",
-            "rid": "ri.SanctionsList.jurisdictionCode",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "lastSyncedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1512,36 +1748,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "listName": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ListName",
-            "rid": "ri.SanctionsList.listName",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SanctionsList.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "ruleId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RuleId",
-            "rid": "ri.SanctionsList.ruleId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SanctionsList.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "transactionId": {
+          "sourceAuthority": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TransactionId",
-            "rid": "ri.SanctionsList.transactionId",
+            "displayName": "SourceAuthority",
+            "rid": "ri.SanctionsList.sourceAuthority",
             "status": {
               "type": "active"
             },
@@ -1582,7 +1818,7 @@
     "ScreeningCase": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1600,19 +1836,18 @@
           "status": "ACTIVE"
         },
         {
-          "apiName": "transactions",
+          "apiName": "referencedLists",
           "cardinality": "MANY",
-          "displayName": "transactions",
-          "linkTypeRid": "ri.ScreeningCase.case-references-transaction.TransactionRecord",
-          "objectTypeApiName": "TransactionRecord",
+          "displayName": "referencedLists",
+          "linkTypeRid": "ri.ScreeningCase.case-references-list.SanctionsList",
+          "objectTypeApiName": "SanctionsList",
           "status": "ACTIVE"
         },
         {
-          "apiName": "auditEntry",
-          "cardinality": "ONE",
-          "displayName": "auditEntry",
-          "foreignKeyPropertyApiName": "entryId",
-          "linkTypeRid": "ri.AuditTrailEntry.audit-entry-for-case.ScreeningCase",
+          "apiName": "auditEntries",
+          "cardinality": "MANY",
+          "displayName": "auditEntries",
+          "linkTypeRid": "ri.ScreeningCase.case-generated-audit-entry.AuditTrailEntry",
           "objectTypeApiName": "AuditTrailEntry",
           "status": "ACTIVE"
         }
@@ -1621,7 +1856,7 @@
         "aliases": [],
         "apiName": "ScreeningCase",
         "datasources": [],
-        "description": "An investigation case opened when a screening match or alert is triggered against a customer profile.",
+        "description": "Investigation case opened when a screening match or alert is triggered.",
         "displayName": "Screening Case",
         "icon": {
           "color": "#2D72D2",
@@ -1631,12 +1866,12 @@
         "pluralDisplayName": "",
         "primaryKey": "caseId",
         "properties": {
-          "assignedOfficer": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AssignedOfficer",
-            "rid": "ri.ScreeningCase.assignedOfficer",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ScreeningCase.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1703,18 +1938,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "entryId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EntryId",
-            "rid": "ri.ScreeningCase.entryId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1739,12 +1962,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "isEscalated": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsEscalated",
+            "rid": "ri.ScreeningCase.isEscalated",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ScreeningCase.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "openedAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "OpenedAt",
             "rid": "ri.ScreeningCase.openedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ScreeningCase.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1809,7 +2068,7 @@
     "ScreeningRule": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1818,11 +2077,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "targetLists",
+          "apiName": "applicableCustomers",
           "cardinality": "MANY",
-          "displayName": "targetLists",
-          "linkTypeRid": "ri.ScreeningRule.rule-evaluates-against-list.SanctionsList",
-          "objectTypeApiName": "SanctionsList",
+          "displayName": "applicableCustomers",
+          "linkTypeRid": "ri.ScreeningRule.rule-applies-to-customer.CustomerProfile",
+          "objectTypeApiName": "CustomerProfile",
           "status": "ACTIVE"
         }
       ],
@@ -1830,7 +2089,7 @@
         "aliases": [],
         "apiName": "ScreeningRule",
         "datasources": [],
-        "description": "A configurable rule within the rules engine that evaluates customer names or transactions against sanctions lists and risk thresholds.",
+        "description": "Configurable rule governing how screening logic evaluates customer and transaction data.",
         "displayName": "Screening Rule",
         "icon": {
           "color": "#2D72D2",
@@ -1840,6 +2099,18 @@
         "pluralDisplayName": "",
         "primaryKey": "ruleId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ScreeningRule.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1900,6 +2171,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ScreeningRule.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ScreeningRule.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "ruleId": {
             "dataType": {
               "type": "string"
@@ -1924,12 +2219,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "thresholdUsd": {
+          "thresholdValue": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "ThresholdUsd",
-            "rid": "ri.ScreeningRule.thresholdUsd",
+            "displayName": "ThresholdValue",
+            "rid": "ri.ScreeningRule.thresholdValue",
             "status": {
               "type": "active"
             },
@@ -1959,18 +2254,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "version": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "Version",
-            "rid": "ri.ScreeningRule.version",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.ScreeningRule",
@@ -1982,7 +2265,7 @@
     "TransactionRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1991,20 +2274,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "case",
-          "cardinality": "ONE",
-          "displayName": "case",
-          "foreignKeyPropertyApiName": "caseId",
-          "linkTypeRid": "ri.ScreeningCase.case-references-transaction.TransactionRecord",
-          "objectTypeApiName": "ScreeningCase",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "matchedLists",
+          "apiName": "transactions",
           "cardinality": "MANY",
-          "displayName": "matchedLists",
-          "linkTypeRid": "ri.TransactionRecord.transaction-screened-against-list.SanctionsList",
-          "objectTypeApiName": "SanctionsList",
+          "displayName": "transactions",
+          "linkTypeRid": "ri.TransactionRecord.transaction-belongs-to-customer.CustomerProfile",
+          "objectTypeApiName": "CustomerProfile",
           "status": "ACTIVE"
         }
       ],
@@ -2012,7 +2286,7 @@
         "aliases": [],
         "apiName": "TransactionRecord",
         "datasources": [],
-        "description": "A financial transaction ingested via ksqlDB and evaluated against screening rules and sanctions lists.",
+        "description": "Financial transaction subject to AML screening and threshold evaluation.",
         "displayName": "Transaction Record",
         "icon": {
           "color": "#2D72D2",
@@ -2034,36 +2308,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "caseId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CaseId",
-            "rid": "ri.TransactionRecord.caseId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.TransactionRecord.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "counterpartyJurisdiction": {
+          "counterpartyId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CounterpartyJurisdiction",
-            "rid": "ri.TransactionRecord.counterpartyJurisdiction",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "counterpartyName": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "CounterpartyName",
-            "rid": "ri.TransactionRecord.counterpartyName",
+            "displayName": "CounterpartyId",
+            "rid": "ri.TransactionRecord.counterpartyId",
             "status": {
               "type": "active"
             },
@@ -2130,12 +2392,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "screeningResult": {
+          "isFlagged": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsFlagged",
+            "rid": "ri.TransactionRecord.isFlagged",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ScreeningResult",
-            "rid": "ri.TransactionRecord.screeningResult",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.TransactionRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.TransactionRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2184,54 +2470,176 @@
         "titleProperty": "transactionId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "sanctionsAmlScreeningGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "sanctionsAmlScreeningGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.sanctions-aml-screening-to-repository-anchor.CustomerProfile",
+          "objectTypeApiName": "CustomerProfile",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "sanctionsAmlScreeningDomainItems",
+          "cardinality": "MANY",
+          "displayName": "sanctionsAmlScreeningDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.sanctions-aml-screening-to-canonical-parent.CustomerProfile",
+          "objectTypeApiName": "CustomerProfile",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiScreener",
-    "description": "Ontology for screening customer names and transactions against international sanctions designation lists, managing cases, rules, and audit trails within the cloud-itonami compliance fleet.",
+    "description": "Governed ontology for screening customer profiles and transactions against international sanctions designation lists, managing cases, rules, and audit trails.",
     "displayName": "Sanctions & AML Screening Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-screener-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

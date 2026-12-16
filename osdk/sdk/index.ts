@@ -7,6 +7,8 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   AuditTrailEntry,
   CustomerProfile,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   SanctionsList,
   ScreeningCase,
   ScreeningRule,

@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { CustomerProfile } from './CustomerProfile.js';
-import type { TransactionRecord } from './TransactionRecord.js';
+import type { SanctionsList } from './SanctionsList.js';
 import type { AuditTrailEntry } from './AuditTrailEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -19,34 +19,36 @@ import type {
 
 export namespace ScreeningCase {
   export type PropertyKeys =
-    | 'assignedOfficer'
+    | 'canonicalTargetId'
     | 'caseId'
     | 'closedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
-    | 'entryId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'isEscalated'
+    | 'ontologyVerificationState'
     | 'openedAt'
+    | 'repositoryAnchorId'
     | 'severity'
     | 'status'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly auditEntry: $SingleLinkAccessor<AuditTrailEntry>;
+    readonly auditEntries: AuditTrailEntry.ObjectSet;
     readonly customer: $SingleLinkAccessor<CustomerProfile>;
-    readonly transactions: TransactionRecord.ObjectSet;
+    readonly referencedLists: SanctionsList.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AssignedOfficer'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly assignedOfficer: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,12 +82,6 @@ export namespace ScreeningCase {
     /**
      *   property status: active
      *
-     *   display name: 'EntryId'
-     */
-    readonly entryId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -98,9 +94,27 @@ export namespace ScreeningCase {
     /**
      *   property status: active
      *
+     *   display name: 'IsEscalated'
+     */
+    readonly isEscalated: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'OpenedAt'
      */
     readonly openedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -155,7 +169,7 @@ export interface ScreeningCase extends $ObjectTypeDefinition {
     strictProps: ScreeningCase.StrictProps;
     requiredProps: 'caseId';
     apiName: 'ScreeningCase';
-    description: 'An investigation case opened when a screening match or alert is triggered against a customer profile.';
+    description: 'Investigation case opened when a screening match or alert is triggered.';
     displayName: 'Screening Case';
     icon: {
       type: 'blueprint';
@@ -164,15 +178,15 @@ export interface ScreeningCase extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      auditEntry: $ObjectMetadata.Link<AuditTrailEntry, false>;
+      auditEntries: $ObjectMetadata.Link<AuditTrailEntry, true>;
       customer: $ObjectMetadata.Link<CustomerProfile, false>;
-      transactions: $ObjectMetadata.Link<TransactionRecord, true>;
+      referencedLists: $ObjectMetadata.Link<SanctionsList, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'caseId';
@@ -181,9 +195,9 @@ export interface ScreeningCase extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AssignedOfficer'
+       *   display name: 'CanonicalTargetId'
        */
-      assignedOfficer: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,12 +231,6 @@ export interface ScreeningCase extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntryId'
-       */
-      entryId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -235,9 +243,27 @@ export interface ScreeningCase extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IsEscalated'
+       */
+      isEscalated: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'OpenedAt'
        */
       openedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
